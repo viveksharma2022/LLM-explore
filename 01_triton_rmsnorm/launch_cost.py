@@ -59,6 +59,7 @@ def main():
     zero_fill = lambda: flush.zero_()  # noqa: E731  same L2 starting state as fusion_vs_l2.py (l2_state = dirty)
     gpu = torch.cuda.get_device_name()
     clocks = gpu_clocks.require_locked()
+    monitor = gpu_clocks.Monitor(background=False).start()
     rows = []
     print(f"{gpu} | clocks locked {clocks} | hidden {N} | bf16 | us per call (median of {REPS})\n")
     print(f"{'tokens':>6} {'method':>10} | {'add':>6} {'norm':>6} {'2 kernels':>9} {'fused':>6} | {'speedup':>7}")
@@ -86,13 +87,14 @@ def main():
                 else:
                     g = capture(fn, ITERS)
                     t[name] = event_us(g.replay, lambda: None) / ITERS
+                monitor.sample()  # between timed batches, outside the timed region
             sp = t["unfused"] / t["fused"]
             print(f"{M:>6} {method:>10} | {t['add']:6.2f} {t['norm']:6.2f} {t['unfused']:9.2f} {t['fused']:6.2f} | {sp:6.2f}x")
             rows.append(dict(gpu=gpu, clocks=clocks, N=N, M=M, method=method, add_us=round(t["add"], 3), norm_us=round(t["norm"], 3),
                              unfused_us=round(t["unfused"], 3), fused_us=round(t["fused"], 3), speedup=round(sp, 3)))
         print()
 
-    gpu_clocks.check_unchanged()
+    print(f"clocks: {monitor.stop()}")
     path = Path(__file__).parent / "results" / f"launch_cost_{gpu.replace(' ', '_')}.csv"
     with open(path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))

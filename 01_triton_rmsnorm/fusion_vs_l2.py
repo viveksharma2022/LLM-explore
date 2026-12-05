@@ -19,7 +19,7 @@ So the answer depends on what L2 holds BEFORE the op. Each timed run starts from
     python plot_fusion_vs_l2.py       -> draws the chart from that CSV
     python fusion_runs.py             -> the dirty state at N = 4096 in 5 separate processes (run-to-run spread)
 
-GPU clocks must be locked (gpu_clocks.py): the script checks before and after measuring.
+GPU clocks must be locked (gpu_clocks.py): checked before measuring and after every timed batch.
 """
 
 import argparse
@@ -92,6 +92,7 @@ def main(states=L2_STATES, hidden=HIDDEN, out=None):
     l2_mb = torch.cuda.get_device_properties(0).L2_cache_size / 2**20
     l2 = L2State()
     clocks = gpu_clocks.require_locked()
+    monitor = gpu_clocks.Monitor(background=False).start()
     print(f"{gpu} | clocks locked {clocks} | bf16 | L2 = {l2_mb:.0f} MiB | times in us (median of {REPS}) | speedup = unfused / fused\n")
     print(f"{'N':>5} {'M':>6} {'r MiB':>8} | " + " | ".join(f"{s:>6}: unfused  fused  spd" for s in states))
 
@@ -114,7 +115,9 @@ def main(states=L2_STATES, hidden=HIDDEN, out=None):
             for state in states:
                 prep = lambda: l2.set(state, x, x_src)  # noqa: E731
                 t_unfused = time_us(lambda: unfused(x, r_run, w), prep)
+                monitor.sample()
                 t_fused = time_us(lambda: fused(x, r_run, w), prep)
+                monitor.sample()
                 speedup = t_unfused / t_fused
                 cells.append(f"{t_unfused:14.1f} {t_fused:6.1f} {speedup:4.2f}")
                 rows.append(dict(gpu=gpu, clocks=clocks, l2_mib=round(l2_mb), N=N, M=M, residual_mib=round(r_mib, 3), l2_state=state,
@@ -125,7 +128,7 @@ def main(states=L2_STATES, hidden=HIDDEN, out=None):
             torch.cuda.empty_cache()
         print()
 
-    gpu_clocks.check_unchanged()
+    print(f"clocks: {monitor.stop()}")
     path = Path(out) if out else Path(__file__).parent / "results" / f"fusion_vs_l2_{gpu.replace(' ', '_')}.csv"
     path.parent.mkdir(exist_ok=True)
     with open(path, "w", newline="") as f:

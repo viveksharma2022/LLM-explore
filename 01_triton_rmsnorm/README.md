@@ -43,27 +43,27 @@ HF eager. The benchmark re-checks every implementation on every shape before tim
 Unfused = PyTorch `r.add_(x)` + Triton `rmsnorm` (2 kernels). Fused = `fused_add_rmsnorm` (1 kernel). Every call
 starts with 256 MB of zeros written (L2 full of dirty lines); nothing touches L2 between kernel 1 and kernel 2.
 GPU clocks are locked at 1890 MHz (graphics) and 8001 MHz (memory). Every script checks this before and after it
-measures (`gpu_clocks.py`). Speedup: CUDA events, median of 40 calls per run, 5 separate runs (`fusion_runs.py`).
+measures, and after every timed batch (`gpu_clocks.py`). Speedup: CUDA events, median of 40 calls per run, 5 separate runs (`fusion_runs.py`).
 The table gives the median of the 5 runs. DRAM bytes come from Nsight Compute in app-range replay, as the median of
 5 runs.
 
 | Tokens | Size of r | Speedup (2 kernels ÷ fused) | DRAM reads ÷ size of r (2 kernels / fused) |
 |---|---|---|---|
-| 1 – 64 | 8 KB – 512 KB | 1.25× – 1.40× | too small for the counters |
-| 256 – 2048 | 2 – 16 MB | 0.94× – 1.07× | 2.0 / 2.0 |
-| 3072 – 16384 | 24 – 128 MB | 1.16× – 1.25× | 3.0 / 2.0 |
+| 1 – 64 | 8 KB – 512 KB | 1.20× – 1.33× | too small for the counters |
+| 256 – 2048 | 2 – 16 MB | 0.95× – 1.10× | 2.0 / 2.0 |
+| 3072 – 16384 | 24 – 128 MB | 1.20× – 1.25× | 3.0 / 2.0 |
 
 - **1–64 tokens (decode):** each kernel moves too little data for DRAM to matter. One kernel instead of two saves a
   fixed per-kernel cost. Measured with CUDA graphs (200 calls per graph): 1.47–1.53× at 1–64 tokens (`launch_cost.py`).
   These kernels take 6–18 µs, so the 1.024 µs CUDA-event resolution shows as the run-to-run spread at 8–64 tokens
-  (1.13–1.42×).
+  (1.14–1.42×).
 - **256–2048 tokens:** kernel 2 re-reads r from L2 (99.6–99.9% L2 hits at 256–1536 tokens), so both paths read the
-  same bytes from DRAM, and kernel fusion has nothing to remove. At 1024–2048 tokens the fused kernel is 2–6% slower,
-  in every run. With locked clocks, Nsight Compute (app-range replay, `profile_stalls.sh`) shows the same thing
+  same bytes from DRAM, and kernel fusion has nothing to remove. At 1024–2048 tokens the fused kernel is 2–6% slower
+  (0.94–0.99×), in every run. With locked clocks, Nsight Compute (app-range replay, `profile_stalls.sh`) shows the same thing
   inside the kernels: at 1024 tokens the fused kernel's busiest SM is active for 134.5 µs, against 112.6 µs for the
   2 kernels together. Its warps spend 0.53 of their cycles waiting on memory (long scoreboard), plus 0.15 at barriers
   and 0.11 on shared memory (the row reduction). The cause of the extra time is still open. At 256 tokens, profile and
-  timing disagree (fused 34.0 vs 30.2 µs of SM time, but 1.07× faster in timed runs). In two other scripts with the
+  timing disagree (fused 34.0 vs 30.2 µs of SM time, but 1.08–1.12× faster in timed runs). In two other scripts with the
   same protocol, the 256-token point measured 0.92× and 0.96–1.00×.
 - **≥ 3072 tokens:** r no longer fits in L2. In total (reads + writes), the 2-kernel path moves 5.02× r and the fused
   kernel 4.00× r at 16384 tokens. That matches the 5N → 4N count in the table above, and the speedup reaches 1.25×.

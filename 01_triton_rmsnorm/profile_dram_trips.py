@@ -23,6 +23,7 @@ WINDOWS = ["AB", "F"]
 
 def main():
     gpu_clocks.require_locked()
+    monitor = gpu_clocks.Monitor().start()
     buf = torch.ones(256 * 2**20 // 4, device="cuda")
     for M in TOKENS:
         g = torch.Generator(device="cuda").manual_seed(0)
@@ -38,6 +39,7 @@ def main():
                 paths[name]()
                 torch.cuda.profiler.stop()
                 torch.cuda.synchronize()
+    print(f"clocks: {monitor.stop()}")
     print(f"profiled {len(TOKENS) * REPEATS * len(WINDOWS)} ranges")
 
 

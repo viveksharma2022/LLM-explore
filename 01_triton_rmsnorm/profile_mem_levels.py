@@ -38,6 +38,7 @@ EPS = 1e-6
 
 def main(state):
     gpu_clocks.require_locked()
+    monitor = gpu_clocks.Monitor().start()
     l2 = L2State()
 
     shapes = []
@@ -80,6 +81,7 @@ def main(state):
 
         for before, inside in WINDOWS(A, B, F):
             window(prepare, before, inside)
+    print(f"clocks: {monitor.stop()}")
     print(f"L2 state {state}: profiled {len(WINDOW_NAMES) * len(TOKENS)} ranges ({', '.join(WINDOW_NAMES)} per token "
           f"count), N={N}")
 
