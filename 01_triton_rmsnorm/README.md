@@ -54,7 +54,7 @@ The table gives the median of the 5 runs. DRAM bytes come from Nsight Compute in
 | 3072 – 16384 | 24 – 128 MB | 1.20× – 1.25× | 3.0 / 2.0 |
 
 - **1–64 tokens (decode):** each kernel moves too little data for DRAM to matter. One kernel instead of two saves a
-  fixed per-kernel cost. Measured with CUDA graphs (200 calls per graph): 1.47–1.53× at 1–64 tokens (`launch_cost.py`).
+  fixed per-kernel cost. Measured with CUDA graphs (200 calls per graph): 1.48–1.53× at 1–64 tokens (`launch_cost.py`).
   These kernels take 6–18 µs, so the 1.024 µs CUDA-event resolution shows as the run-to-run spread at 8–64 tokens
   (1.14–1.42×).
 - **256–2048 tokens:** kernel 2 re-reads r from L2 (99.6–99.9% L2 hits at 256–1536 tokens), so both paths read the
