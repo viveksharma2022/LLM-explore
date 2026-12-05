@@ -69,7 +69,7 @@ The table gives the median of the 5 runs. DRAM bytes come from Nsight Compute in
   kernel 4.00× r at 16384 tokens. That matches the 5N → 4N count in the table above, and the speedup reaches 1.25×.
   Here the SM-time ratio matches the timed speedup: 1.22 vs 1.23 at 4096 tokens, 1.24 vs 1.25 at 16384.
 
-Reproduce (clocks locked first, see `gpu_clocks.py`): `fusion_runs.py` (speedups, 5 runs), `launch_cost.py`
+Reproduce (lock the GPU clocks first: see [Benchmark setup](../README.md#benchmark-setup-locked-gpu-clocks)): `fusion_runs.py` (speedups, 5 runs), `launch_cost.py`
 (CUDA graphs), `profile_dram_trips.sh` (DRAM bytes), `profile_stalls.sh` (stall reasons, SM cycles),
 `profile_mem_levels.sh dirty` (L2 hit rates), `plot_simple.py` (figure).
 
