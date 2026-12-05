@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1240" viewBox="0 0 1100 1240">
+<rect width="1100" height="1240" fill="#ffffff"/>
+<text x="60.0" y="46.0" font-size="22" fill="#191919" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Kernel fusion in an LLM layer pays off only when the data is bigger than the GPU's L2 cache</text>
+<text x="60.0" y="74.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Residual add + RMSNorm · RTX 4060 Laptop GPU (32 MB L2 cache) · Triton · bf16 · hidden size 4096</text>
+<text x="60.0" y="120.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">0. Where it happens: every residual connection of an LLM layer is followed by an RMSNorm</text>
+<text x="60.0" y="273.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">r</text>
+<line x1="76.0" y1="268.0" x2="1040.0" y2="268.0" stroke="#191919" stroke-width="2.2"/>
+<polygon points="1040,268 1031,263 1031,273" fill="#191919"/>
+<text x="1046.0" y="273.0" font-size="14" fill="#191919" text-anchor="start" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"></text>
+<line x1="100.0" y1="268.0" x2="100.0" y2="172.0" stroke="#666666" stroke-width="1.6"/>
+<line x1="100.0" y1="172.0" x2="120.0" y2="172.0" stroke="#666666" stroke-width="1.6"/>
+<polygon points="120,172.0 111,167.0 111,177.0" fill="#666666"/>
+<rect x="120" y="152" width="118" height="40" rx="6" fill="#f3f3f3" stroke="#cfcfcf" stroke-width="1.5"/>
+<text x="179.0" y="178.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">RMSNorm</text>
+<line x1="238.0" y1="172.0" x2="272.0" y2="172.0" stroke="#666666" stroke-width="1.6"/>
+<polygon points="272,172.0 263,167.0 263,177.0" fill="#666666"/>
+<rect x="272" y="152" width="118" height="40" rx="6" fill="#f3f3f3" stroke="#cfcfcf" stroke-width="1.5"/>
+<text x="331.0" y="178.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Attention</text>
+<line x1="390.0" y1="172.0" x2="470.0" y2="172.0" stroke="#666666" stroke-width="1.6"/>
+<line x1="470.0" y1="172.0" x2="470.0" y2="254.0" stroke="#666666" stroke-width="1.6"/>
+<polygon points="470,254 465,245 475,245" fill="#666666"/>
+<text x="476.0" y="206.0" font-size="14" fill="#666666" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">x</text>
+<circle cx="470" cy="268" r="13" fill="#e8f1fc" stroke="#257de0" stroke-width="1.6"/>
+<text x="470.0" y="274.0" font-size="20" fill="#191919" text-anchor="middle" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">+</text>
+<line x1="510.0" y1="268.0" x2="510.0" y2="172.0" stroke="#666666" stroke-width="1.6"/>
+<line x1="510.0" y1="172.0" x2="530.0" y2="172.0" stroke="#666666" stroke-width="1.6"/>
+<polygon points="530,172.0 521,167.0 521,177.0" fill="#666666"/>
+<rect x="530" y="152" width="118" height="40" rx="6" fill="#e8f1fc" stroke="#257de0" stroke-width="1.5"/>
+<text x="589.0" y="178.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">RMSNorm</text>
+<line x1="648.0" y1="172.0" x2="682.0" y2="172.0" stroke="#666666" stroke-width="1.6"/>
+<polygon points="682,172.0 673,167.0 673,177.0" fill="#666666"/>
+<rect x="682" y="152" width="118" height="40" rx="6" fill="#f3f3f3" stroke="#cfcfcf" stroke-width="1.5"/>
+<text x="741.0" y="178.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">MLP</text>
+<line x1="800.0" y1="172.0" x2="880.0" y2="172.0" stroke="#666666" stroke-width="1.6"/>
+<line x1="880.0" y1="172.0" x2="880.0" y2="254.0" stroke="#666666" stroke-width="1.6"/>
+<polygon points="880,254 875,245 885,245" fill="#666666"/>
+<text x="886.0" y="206.0" font-size="14" fill="#666666" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">x</text>
+<circle cx="880" cy="268" r="13" fill="#e8f1fc" stroke="#257de0" stroke-width="1.6"/>
+<text x="880.0" y="274.0" font-size="20" fill="#191919" text-anchor="middle" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">+</text>
+<line x1="900.0" y1="268.0" x2="900.0" y2="172.0" stroke="#666666" stroke-width="1.6"/>
+<line x1="900.0" y1="172.0" x2="920.0" y2="172.0" stroke="#666666" stroke-width="1.6"/>
+<polygon points="920,172.0 911,167.0 911,177.0" fill="#666666"/>
+<rect x="920" y="152" width="118" height="40" rx="6" fill="#e8f1fc" stroke="#257de0" stroke-width="1.5"/>
+<text x="979.0" y="178.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">RMSNorm</text>
+<text x="979.0" y="144.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">next layer</text>
+<rect x="448" y="144" width="208" height="146" rx="9" fill="none" stroke="#257de0" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="858" y="126" width="188" height="164" rx="9" fill="none" stroke="#257de0" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="60.0" y="314.0" font-size="14" fill="#666666" text-anchor="start" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">r = the residual stream: 4096 numbers (8 KB) per token. Each dashed pair = residual add (r = r + x) and the RMSNorm that reads the new r:</text>
+<text x="60.0" y="334.0" font-size="14" fill="#666666" text-anchor="start" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">2 kernels, or 1 fused kernel. 2 pairs per layer × 32 layers = 64 pairs in every forward pass of an 8B model (Llama-3-8B shape).</text>
+<text x="60.0" y="380.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">1. DRAM reads, measured with Nsight Compute: how many times each path reads r-sized data from DRAM</text>
+<text x="60.0" y="400.0" font-size="14" fill="#666666" text-anchor="start" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">(bytes read from DRAM ÷ size of r; median of 5 runs)</text>
+<rect x="140.0" y="420" width="418.8" height="200" fill="#f3f3f3"/>
+<rect x="808.0" y="420" width="242.0" height="200" fill="#f3f3f3"/>
+<line x1="140.0" y1="620.0" x2="1050.0" y2="620.0" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="132.0" y="625.0" font-size="15" fill="#191919" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">0</text>
+<line x1="140.0" y1="570.0" x2="1050.0" y2="570.0" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="132.0" y="575.0" font-size="15" fill="#191919" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">1</text>
+<line x1="140.0" y1="520.0" x2="1050.0" y2="520.0" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="132.0" y="525.0" font-size="15" fill="#191919" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">2</text>
+<line x1="140.0" y1="470.0" x2="1050.0" y2="470.0" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="132.0" y="475.0" font-size="15" fill="#191919" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">3</text>
+<line x1="140.0" y1="420.0" x2="1050.0" y2="420.0" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="132.0" y="425.0" font-size="15" fill="#191919" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">4</text>
+<text x="80.0" y="520.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" transform="rotate(-90 80.0 520.0)">reads of r from DRAM</text>
+<line x1="558.8" y1="420.0" x2="558.8" y2="620.0" stroke="#666666" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="808.0" y1="420.0" x2="808.0" y2="620.0" stroke="#666666" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M620.5,518.4 L677.0,519.6 L733.4,519.7 L766.4,519.9 L789.8,519.3 L808.0,495.6 L822.9,476.4 L846.3,470.0 L879.3,470.0 L902.7,470.0 L959.2,467.9" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="620.5" cy="518.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>2 kernels, 256 tokens: read 4.06 MiB + written 6.13 MiB; reads = 2.03 × r</title></circle>
+<circle cx="677.0" cy="519.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>2 kernels, 512 tokens: read 8.03 MiB + written 9.09 MiB; reads = 2.01 × r</title></circle>
+<circle cx="733.4" cy="519.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>2 kernels, 1024 tokens: read 16.05 MiB + written 16.73 MiB; reads = 2.01 × r</title></circle>
+<circle cx="766.4" cy="519.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>2 kernels, 1536 tokens: read 24.04 MiB + written 20.19 MiB; reads = 2.00 × r</title></circle>
+<circle cx="789.8" cy="519.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>2 kernels, 2048 tokens: read 32.22 MiB + written 30.46 MiB; reads = 2.01 × r</title></circle>
+<circle cx="808.0" cy="495.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>2 kernels, 2560 tokens: read 49.75 MiB + written 39.34 MiB; reads = 2.49 × r</title></circle>
+<circle cx="822.9" cy="476.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>2 kernels, 3072 tokens: read 68.9 MiB + written 46.68 MiB; reads = 2.87 × r</title></circle>
+<circle cx="846.3" cy="470.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>2 kernels, 4096 tokens: read 96.03 MiB + written 62.8 MiB; reads = 3.00 × r</title></circle>
+<circle cx="879.3" cy="470.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>2 kernels, 6144 tokens: read 144.07 MiB + written 93.15 MiB; reads = 3.00 × r</title></circle>
+<circle cx="902.7" cy="470.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>2 kernels, 8192 tokens: read 192.04 MiB + written 125.29 MiB; reads = 3.00 × r</title></circle>
+<circle cx="959.2" cy="467.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>2 kernels, 16384 tokens: read 389.42 MiB + written 260.15 MiB; reads = 3.04 × r</title></circle>
+<text x="951.2" y="455.9" font-size="15" fill="#191919" text-anchor="end" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">2 kernels: 3.0</text>
+<path d="M620.5,518.7 L677.0,516.6 L733.4,519.6 L766.4,519.5 L789.8,519.8 L808.0,519.9 L822.9,519.8 L846.3,519.8 L879.3,519.0 L902.7,517.5 L959.2,520.0" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="620.5" cy="518.7" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>fused, 256 tokens: read 4.05 MiB + written 5.67 MiB; reads = 2.03 × r</title></circle>
+<circle cx="677.0" cy="516.6" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>fused, 512 tokens: read 8.27 MiB + written 7.48 MiB; reads = 2.07 × r</title></circle>
+<circle cx="733.4" cy="519.6" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>fused, 1024 tokens: read 16.07 MiB + written 16.51 MiB; reads = 2.01 × r</title></circle>
+<circle cx="766.4" cy="519.5" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>fused, 1536 tokens: read 24.13 MiB + written 20.12 MiB; reads = 2.01 × r</title></circle>
+<circle cx="789.8" cy="519.8" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>fused, 2048 tokens: read 32.09 MiB + written 32.21 MiB; reads = 2.00 × r</title></circle>
+<circle cx="808.0" cy="519.9" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>fused, 2560 tokens: read 40.06 MiB + written 42.67 MiB; reads = 2.00 × r</title></circle>
+<circle cx="822.9" cy="519.8" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>fused, 3072 tokens: read 48.12 MiB + written 50.01 MiB; reads = 2.00 × r</title></circle>
+<circle cx="846.3" cy="519.8" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>fused, 4096 tokens: read 64.15 MiB + written 67.61 MiB; reads = 2.00 × r</title></circle>
+<circle cx="879.3" cy="519.0" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>fused, 6144 tokens: read 96.89 MiB + written 97.15 MiB; reads = 2.02 × r</title></circle>
+<circle cx="902.7" cy="517.5" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>fused, 8192 tokens: read 131.19 MiB + written 127.2 MiB; reads = 2.05 × r</title></circle>
+<circle cx="959.2" cy="520.0" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>fused, 16384 tokens: read 256.14 MiB + written 259.33 MiB; reads = 2.00 × r</title></circle>
+<text x="951.2" y="542.0" font-size="15" fill="#191919" text-anchor="end" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">fused: 2.0</text>
+<text x="684.3" y="447.5" font-size="15" fill="#191919" text-anchor="middle" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">both read x and r once: 2.0</text>
+<text x="684.3" y="466.5" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">(kernel 2 re-reads r from L2)</text>
+<text x="347.9" y="490.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">too little data for</text>
+<text x="347.9" y="508.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">the DRAM counters</text>
+<text x="60.0" y="690.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">2. Kernel fusion: how much faster is 1 fused kernel than 2 separate kernels?</text>
+<rect x="140.0" y="710" width="418.8" height="370" fill="#f3f3f3"/>
+<rect x="808.0" y="710" width="242.0" height="370" fill="#f3f3f3"/>
+<line x1="140.0" y1="1046.4" x2="1050.0" y2="1046.4" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="132.0" y="1051.4" font-size="15" fill="#191919" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">0.8×</text>
+<line x1="140.0" y1="979.1" x2="1050.0" y2="979.1" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="132.0" y="984.1" font-size="15" fill="#191919" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">1.0×</text>
+<line x1="140.0" y1="911.8" x2="1050.0" y2="911.8" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="132.0" y="916.8" font-size="15" fill="#191919" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">1.2×</text>
+<line x1="140.0" y1="844.5" x2="1050.0" y2="844.5" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="132.0" y="849.5" font-size="15" fill="#191919" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">1.4×</text>
+<line x1="140.0" y1="777.3" x2="1050.0" y2="777.3" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="132.0" y="782.3" font-size="15" fill="#191919" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">1.6×</text>
+<line x1="169.0" y1="710.0" x2="169.0" y2="1080.0" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="169.0" y="1100.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"></text>
+<line x1="356.5" y1="710.0" x2="356.5" y2="1080.0" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="356.5" y="1100.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"></text>
+<line x1="544.0" y1="710.0" x2="544.0" y2="1080.0" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="544.0" y="1100.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"></text>
+<line x1="731.5" y1="710.0" x2="731.5" y2="1080.0" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="731.5" y="1100.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"></text>
+<line x1="919.0" y1="710.0" x2="919.0" y2="1080.0" stroke="#e6e6e6" stroke-width="1.0"/>
+<text x="919.0" y="1100.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"></text>
+<text x="80.0" y="895.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" transform="rotate(-90 80.0 895.0)">speedup = 2-kernel time ÷ fused time</text>
+<line x1="558.8" y1="710.0" x2="558.8" y2="1080.0" stroke="#666666" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="808.0" y1="710.0" x2="808.0" y2="1080.0" stroke="#666666" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="140.0" y1="895.0" x2="1050.0" y2="895.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="150.9" y="910.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">1.25× = 5 ÷ 4 trips</text>
+<line x1="140.0" y1="979.1" x2="1050.0" y2="979.1" stroke="#666666" stroke-width="1.5"/>
+<text x="150.9" y="994.1" font-size="12" fill="#666666" text-anchor="start" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">1.0× = no gain</text>
+<path d="M169.0,786.7 L338.4,810.9 L507.7,919.2 L620.5,1014.1 L677.0,1022.1 L733.4,998.6 L766.4,993.2 L789.8,992.9 L808.0,964.0 L822.9,930.0 L846.3,906.4 L879.3,898.7 L902.7,901.1 L935.7,903.1 L959.2,901.7" fill="none" stroke="#191919" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="169.0" cy="786.7" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>1 tokens: 2 kernels 8.05 us, fused 5.12 us, 1.57x</title></circle>
+<circle cx="338.4" cy="810.9" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>8 tokens: 2 kernels 9.22 us, fused 6.14 us, 1.50x</title></circle>
+<circle cx="507.7" cy="919.2" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>64 tokens: 2 kernels 14.48 us, fused 12.29 us, 1.18x</title></circle>
+<circle cx="620.5" cy="1014.1" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>256 tokens: 2 kernels 44.03 us, fused 49.15 us, 0.90x</title></circle>
+<circle cx="677.0" cy="1022.1" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>512 tokens: 2 kernels 76.82 us, fused 88.06 us, 0.87x</title></circle>
+<circle cx="733.4" cy="998.6" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>1024 tokens: 2 kernels 149.49 us, fused 158.72 us, 0.94x</title></circle>
+<circle cx="766.4" cy="993.2" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>1536 tokens: 2 kernels 223.57 us, fused 233.3 us, 0.96x</title></circle>
+<circle cx="789.8" cy="992.9" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>2048 tokens: 2 kernels 295.5 us, fused 308.22 us, 0.96x</title></circle>
+<circle cx="808.0" cy="964.0" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>2560 tokens: 2 kernels 402.4 us, fused 385.02 us, 1.04x</title></circle>
+<circle cx="822.9" cy="930.0" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>3072 tokens: 2 kernels 525.78 us, fused 458.75 us, 1.15x</title></circle>
+<circle cx="846.3" cy="906.4" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>4096 tokens: 2 kernels 745.98 us, fused 613.38 us, 1.22x</title></circle>
+<circle cx="879.3" cy="898.7" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>6144 tokens: 2 kernels 1121.79 us, fused 905.22 us, 1.24x</title></circle>
+<circle cx="902.7" cy="901.1" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>8192 tokens: 2 kernels 1485.18 us, fused 1205.76 us, 1.23x</title></circle>
+<circle cx="935.7" cy="903.1" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>12288 tokens: 2 kernels 2221.06 us, fused 1811.46 us, 1.23x</title></circle>
+<circle cx="959.2" cy="901.7" r="4.5" fill="#191919" stroke="#ffffff" stroke-width="2"><title>16384 tokens: 2 kernels 2969.65 us, fused 2414.66 us, 1.23x</title></circle>
+<text x="347.9" y="734.0" font-size="16" fill="#191919" text-anchor="middle" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">① Launch-bound (text generation)</text>
+<text x="347.9" y="753.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">too little data: each kernel's start-up cost dominates</text>
+<text x="347.9" y="772.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">points from 1.18× to 1.57×</text>
+<text x="684.3" y="734.0" font-size="16" fill="#191919" text-anchor="middle" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">② Fits in L2 cache</text>
+<text x="684.3" y="753.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">kernel 2 re-reads r from L2</text>
+<text x="684.3" y="772.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">points from 0.87× to 0.96×</text>
+<text x="928.9" y="734.0" font-size="16" fill="#191919" text-anchor="middle" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">③ Bigger than L2 cache</text>
+<text x="928.9" y="753.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">kernel 2 re-reads r from DRAM</text>
+<text x="928.9" y="772.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">points from 1.15× to 1.24×</text>
+<text x="169.0" y="1104.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">1</text>
+<text x="169.0" y="1124.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">8 KB</text>
+<text x="356.5" y="1104.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">10</text>
+<text x="356.5" y="1124.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">80 KB</text>
+<text x="544.0" y="1104.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">100</text>
+<text x="544.0" y="1124.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">800 KB</text>
+<text x="731.5" y="1104.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">1,000</text>
+<text x="731.5" y="1124.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">8 MB</text>
+<text x="919.0" y="1104.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">10,000</text>
+<text x="919.0" y="1124.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">80 MB</text>
+<text x="110.0" y="1104.0" font-size="13" fill="#666666" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">tokens</text>
+<text x="110.0" y="1124.0" font-size="13" fill="#666666" text-anchor="end" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">size of r</text>
+<text x="595.0" y="1156.0" font-size="15" fill="#666666" text-anchor="middle" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">tokens processed at once (log scale)</text>
+<text x="60.0" y="1188.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Every run starts with the L2 cache filled with zeros (256 MB written); nothing touches L2 between kernel 1 and kernel 2. Speedup: CUDA events, median of 40 runs per point.</text>
+<text x="60.0" y="1206.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Region numbers = lowest and highest point in that region. 1.25× = 5 ÷ 4: above L2 the 2-kernel path moves r-sized data 5 times (3 reads + 2 writes), the fused kernel 4 (2 + 2);</text>
+<text x="60.0" y="1224.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">measured with Nsight Compute (reads + writes) at the largest size: 5.08 vs 4.03.</text>
+</svg>

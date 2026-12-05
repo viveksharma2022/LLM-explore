@@ -1,0 +1,11 @@
+# Verified on RTX 4060 Laptop (sm_89), driver 595.99 (CUDA 13.2), 2026-12-01.
+# torch 2.14.0 from PyPI ships the CUDA 13.0 runtime (torch.version.cuda == "13.0").
+torch==2.14.0
+triton==3.8.0
+vllm==0.34.0
+transformers==5.22.2
+accelerate
+huggingface_hub
+ninja
+pytest
+numpy
