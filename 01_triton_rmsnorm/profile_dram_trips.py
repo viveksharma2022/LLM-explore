@@ -13,6 +13,7 @@ DRAM counters are device-wide: anything else using memory during a window (e.g. 
 
 import torch
 
+import gpu_clocks
 from rmsnorm import fused_add_rmsnorm, rmsnorm
 
 N, EPS, REPEATS = 4096, 1e-6, 5
@@ -21,6 +22,7 @@ WINDOWS = ["AB", "F"]
 
 
 def main():
+    gpu_clocks.require_locked()
     buf = torch.ones(256 * 2**20 // 4, device="cuda")
     for M in TOKENS:
         g = torch.Generator(device="cuda").manual_seed(0)

@@ -3,13 +3,14 @@ causes, and how much faster kernel fusion makes it, split into three named regio
 
 Measurement protocol (one only): before each run, 256 MB of zeros are written, which fills the L2 cache with dirty
 lines (what triton.testing.do_bench does). Then the unfused path runs kernel 1 and kernel 2 back to back with nothing
-touching L2 in between; the fused path runs its one kernel. Data: results/fusion_vs_l2_*.csv (l2_state = dirty) and
-results/dram_trips_*.csv (ncu, profile_dram_trips.sh).
+touching L2 in between; the fused path runs its one kernel. GPU clocks locked (gpu_clocks.py). Data:
+results/fusion_runs_*.csv (fusion_runs.py: 5 separate runs) and results/dram_trips_*.csv (ncu, profile_dram_trips.sh).
 
     python plot_simple.py   -> results/fusion_simple_<gpu>.svg/.png
 """
 
 import csv
+import statistics
 from pathlib import Path
 
 from svg_chart import INK, INK_2, SLOT, Panel, line, save, text, vtext
@@ -50,8 +51,12 @@ def x_axis(p, out):
 
 
 def main():
-    speed = load("fusion_vs_l2_*.csv", N=str(N))
-    speed = [r for r in speed if r["l2_state"] == "dirty"]
+    runs = load("fusion_runs_*.csv", N=str(N), l2_state="dirty")
+    by_m = {}
+    for r in runs:
+        by_m.setdefault(int(r["M"]), []).append(float(r["speedup"]))
+    speed = [dict(M=m, speedup=statistics.median(v), lo=min(v), hi=max(v), n=len(v), gpu=runs[0]["gpu"],
+                  clocks=runs[0]["clocks"]) for m, v in sorted(by_m.items())]
     trips = load("dram_trips_*.csv", N=str(N))
     gpu = speed[0]["gpu"].replace("NVIDIA GeForce ", "")
     blue, orange = SLOT[0], SLOT[1]
@@ -153,13 +158,18 @@ def main():
     out += bot.hline(1.25, "1.25× = 5 ÷ 4 trips", dash="6 5", label_x=bot.sx(0.8), above=False)
     out += bot.hline(1.0, "1.0× = no gain", label_x=bot.sx(0.8), above=False)
 
-    pts = [(int(r["M"]), float(r["speedup"]), r) for r in speed]
-    out += bot.series(pts, INK, lambda x, y, r: f"{x} tokens: 2 kernels {r['unfused_us']} us, fused {r['fused_us']} us,"
-                                                f" {y:.2f}x")
+    for r in speed:  # lowest-highest of the separate runs
+        x = bot.sx(r["M"])
+        out.append(line(x, bot.sy(r["lo"]), x, bot.sy(r["hi"]), INK_2, 2))
+        for v in (r["lo"], r["hi"]):
+            out.append(line(x - 4, bot.sy(v), x + 4, bot.sy(v), INK_2, 1.5))
+    pts = [(r["M"], r["speedup"], r) for r in speed]
+    out += bot.series(pts, INK, lambda x, y, r: f"{x} tokens: median {y:.2f}x of {r['n']} runs "
+                                                f"(lowest {r['lo']:.2f}x, highest {r['hi']:.2f}x)")
 
     def span(lo, hi):
-        """Lowest and highest measured point in a region (each point = median of 40 runs)."""
-        v = [float(r["speedup"]) for r in speed if lo <= int(r["M"]) < hi]
+        """Lowest and highest point (median of the runs) in a region."""
+        v = [r["speedup"] for r in speed if lo <= r["M"] < hi]
         return f"points from {min(v):.2f}× to {max(v):.2f}×"
 
     def label(x_tokens, lines):
@@ -179,11 +189,12 @@ def main():
     x_axis(bot, out)
     out.append(text((bot.l + bot.r) / 2, bot.b + 76, "tokens processed at once (log scale)", 15, INK_2, "middle"))
     tot = {r["path"]: float(r["trips"]) for r in trips if int(r["M"]) == max(int(t["M"]) for t in trips)}
-    foot = ["Every run starts with the L2 cache filled with zeros (256 MB written); nothing touches L2 between kernel 1 "
-            "and kernel 2. Speedup: CUDA events, median of 40 runs per point.",
-            "Region numbers = lowest and highest point in that region. 1.25× = 5 ÷ 4: above L2 the 2-kernel path moves "
-            "r-sized data 5 times (3 reads + 2 writes), the fused kernel 4 (2 + 2);",
-            f"measured with Nsight Compute (reads + writes) at the largest size: {tot['AB']:.2f} vs {tot['F']:.2f}."]
+    foot = ["Every call starts with the L2 cache filled with zeros (256 MB written); nothing touches L2 between kernel 1 "
+            f"and kernel 2. GPU clocks locked ({speed[0]['clocks']}).",
+            f"Speedup: CUDA events, median of 40 calls per run; dot = median of {speed[0]['n']} separate runs, bar = "
+            "lowest to highest run. Region numbers = lowest and highest dot in that region.",
+            "1.25× = 5 ÷ 4: above L2 the 2-kernel path moves r-sized data 5 times (3 reads + 2 writes), the fused kernel "
+            f"4 (2 + 2); Nsight Compute at the largest size: {tot['AB']:.2f} vs {tot['F']:.2f}."]
     for i, s_ in enumerate(foot):
         out.append(text(60, H - 52 + i * 18, s_, 12, INK_2))
 

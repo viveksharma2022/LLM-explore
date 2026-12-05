@@ -28,6 +28,7 @@ import argparse
 import torch
 
 from fusion_vs_l2 import L2_STATES, L2State
+import gpu_clocks
 from rmsnorm import fused_add_rmsnorm, rmsnorm
 
 N = 4096  # hidden size of 7-8B-class models: residual = M x 8 KiB
@@ -36,6 +37,7 @@ EPS = 1e-6
 
 
 def main(state):
+    gpu_clocks.require_locked()
     l2 = L2State()
 
     shapes = []
@@ -54,8 +56,7 @@ def main(state):
 
     def window(prepare, before, inside):
         """L2 state -> unprofiled `before` kernels -> profiled `inside` kernels (one ncu range result)."""
-        prepare()
-        torch.cuda.synchronize()  # dirty lines written back now are not charged to the window
+        prepare()  # no host sync: same stream order as the timing sweep
         for k in before:
             k()
         torch.cuda.profiler.start()

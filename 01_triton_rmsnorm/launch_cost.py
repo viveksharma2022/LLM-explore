@@ -4,8 +4,8 @@ At 1-64 tokens each kernel moves only 8-512 KiB, so its time is mostly the GPU's
 spreading it over the SMs and draining it. CUDA graphs remove the CPU launch cost, not this GPU-side cost.
 
 Three timing methods (hidden size 4096, bf16, median of REPS):
-    eager      clean L2, then launch normally; CUDA events around one call
-    graph_x1   clean L2, then replay a CUDA graph holding one call
+    eager      zero fill (256 MiB, as in fusion_vs_l2.py), then launch normally; CUDA events around one call
+    graph_x1   zero fill, then replay a CUDA graph holding one call
     graph_x200 one CUDA graph holding 200 calls back to back; time / 200 = steady-state GPU time per call
                (no CPU launches, no timer overhead; data stays in L2 between calls, so use it only for small sizes)
 
@@ -18,6 +18,7 @@ from pathlib import Path
 
 import torch
 
+import gpu_clocks
 from rmsnorm import fused_add_rmsnorm, rmsnorm, rmsnorm_ref_fp32
 
 N, EPS, REPS, ITERS = 4096, 1e-6, 40, 200
@@ -55,10 +56,11 @@ def capture(fn, iters):
 
 def main():
     flush = torch.ones(256 * 2**20 // 4, device="cuda")
-    clean_l2 = lambda: flush.sum()  # noqa: E731
+    zero_fill = lambda: flush.zero_()  # noqa: E731  same L2 starting state as fusion_vs_l2.py (l2_state = dirty)
     gpu = torch.cuda.get_device_name()
+    clocks = gpu_clocks.require_locked()
     rows = []
-    print(f"{gpu} | hidden {N} | bf16 | us per call (median of {REPS})\n")
+    print(f"{gpu} | clocks locked {clocks} | hidden {N} | bf16 | us per call (median of {REPS})\n")
     print(f"{'tokens':>6} {'method':>10} | {'add':>6} {'norm':>6} {'2 kernels':>9} {'fused':>6} | {'speedup':>7}")
     for M in TOKENS:
         x = torch.randn(M, N, device="cuda").bfloat16()
@@ -77,19 +79,20 @@ def main():
             t = {}
             for name, fn in fns.items():
                 if method == "eager":
-                    t[name] = event_us(fn, clean_l2)
+                    t[name] = event_us(fn, zero_fill)
                 elif method == "graph_x1":
                     g = capture(fn, 1)
-                    t[name] = event_us(g.replay, clean_l2)
+                    t[name] = event_us(g.replay, zero_fill)
                 else:
                     g = capture(fn, ITERS)
                     t[name] = event_us(g.replay, lambda: None) / ITERS
             sp = t["unfused"] / t["fused"]
             print(f"{M:>6} {method:>10} | {t['add']:6.2f} {t['norm']:6.2f} {t['unfused']:9.2f} {t['fused']:6.2f} | {sp:6.2f}x")
-            rows.append(dict(gpu=gpu, N=N, M=M, method=method, add_us=round(t["add"], 3), norm_us=round(t["norm"], 3),
+            rows.append(dict(gpu=gpu, clocks=clocks, N=N, M=M, method=method, add_us=round(t["add"], 3), norm_us=round(t["norm"], 3),
                              unfused_us=round(t["unfused"], 3), fused_us=round(t["fused"], 3), speedup=round(sp, 3)))
         print()
 
+    gpu_clocks.check_unchanged()
     path = Path(__file__).parent / "results" / f"launch_cost_{gpu.replace(' ', '_')}.csv"
     with open(path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))

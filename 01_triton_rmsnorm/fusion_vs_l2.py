@@ -17,14 +17,19 @@ So the answer depends on what L2 holds BEFORE the op. Each timed run starts from
 
     python fusion_vs_l2.py            -> prints a table, writes results/fusion_vs_l2_<gpu>.csv
     python plot_fusion_vs_l2.py       -> draws the chart from that CSV
+    python fusion_runs.py             -> the dirty state at N = 4096 in 5 separate processes (run-to-run spread)
+
+GPU clocks must be locked (gpu_clocks.py): the script checks before and after measuring.
 """
 
+import argparse
 import csv
 import statistics
 from pathlib import Path
 
 import torch
 
+import gpu_clocks
 from rmsnorm import fused_add_rmsnorm, rmsnorm, rmsnorm_ref_fp32
 
 EPS = 1e-6
@@ -82,15 +87,16 @@ def validate(fn, x, r, w):
     del r_in, y, z
 
 
-def main():
+def main(states=L2_STATES, hidden=HIDDEN, out=None):
     gpu = torch.cuda.get_device_name()
     l2_mb = torch.cuda.get_device_properties(0).L2_cache_size / 2**20
     l2 = L2State()
-    print(f"{gpu} | bf16 | L2 = {l2_mb:.0f} MiB | times in us (median of {REPS}) | speedup = unfused / fused\n")
-    print(f"{'N':>5} {'M':>6} {'r MiB':>8} | " + " | ".join(f"{s:>6}: unfused  fused  spd" for s in L2_STATES))
+    clocks = gpu_clocks.require_locked()
+    print(f"{gpu} | clocks locked {clocks} | bf16 | L2 = {l2_mb:.0f} MiB | times in us (median of {REPS}) | speedup = unfused / fused\n")
+    print(f"{'N':>5} {'M':>6} {'r MiB':>8} | " + " | ".join(f"{s:>6}: unfused  fused  spd" for s in states))
 
     rows = []
-    for N in HIDDEN:
+    for N in hidden:
         for M in TOKENS:
             if M * N * 4 > MAX_TENSOR_BYTES:  # fp32 copies in the reference are the largest tensors
                 continue
@@ -105,13 +111,13 @@ def main():
             x_src, r_run = x.clone(), r.clone()  # both paths update r in place; values don't affect timing
             r_mib = M * N * x.element_size() / 2**20
             cells = []
-            for state in L2_STATES:
+            for state in states:
                 prep = lambda: l2.set(state, x, x_src)  # noqa: E731
                 t_unfused = time_us(lambda: unfused(x, r_run, w), prep)
                 t_fused = time_us(lambda: fused(x, r_run, w), prep)
                 speedup = t_unfused / t_fused
                 cells.append(f"{t_unfused:14.1f} {t_fused:6.1f} {speedup:4.2f}")
-                rows.append(dict(gpu=gpu, l2_mib=round(l2_mb), N=N, M=M, residual_mib=round(r_mib, 3), l2_state=state,
+                rows.append(dict(gpu=gpu, clocks=clocks, l2_mib=round(l2_mb), N=N, M=M, residual_mib=round(r_mib, 3), l2_state=state,
                                  unfused_us=round(t_unfused, 2), fused_us=round(t_fused, 2),
                                  speedup=round(speedup, 3)))
             print(f"{N:>5} {M:>6} {r_mib:8.2f} | " + " | ".join(cells))
@@ -119,7 +125,8 @@ def main():
             torch.cuda.empty_cache()
         print()
 
-    path = Path(__file__).parent / "results" / f"fusion_vs_l2_{gpu.replace(' ', '_')}.csv"
+    gpu_clocks.check_unchanged()
+    path = Path(out) if out else Path(__file__).parent / "results" / f"fusion_vs_l2_{gpu.replace(' ', '_')}.csv"
     path.parent.mkdir(exist_ok=True)
     with open(path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -129,4 +136,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--states", nargs="+", choices=L2_STATES, default=L2_STATES)
+    ap.add_argument("--hidden", nargs="+", type=int, default=HIDDEN)
+    ap.add_argument("--out", help="CSV path (default results/fusion_vs_l2_<gpu>.csv)")
+    a = ap.parse_args()
+    main(a.states, a.hidden, a.out)
