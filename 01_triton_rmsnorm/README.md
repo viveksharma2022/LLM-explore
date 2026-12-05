@@ -53,12 +53,17 @@ Speedup is the median of 40 runs, timed with CUDA events. DRAM bytes come from N
 - **1–64 tokens (decode):** each kernel moves too little data for DRAM to matter. One kernel instead of two saves a
   fixed per-kernel cost. Measured with CUDA graphs (200 calls per graph): about 1.5× at 1–64 tokens (`launch_cost.py`).
 - **256–2048 tokens:** kernel 2 re-reads r from L2 (99.6–99.9% L2 hits), so both paths read the same bytes from DRAM.
-  Kernel fusion has nothing to remove. The fused kernel is 4–13% slower here. Nsight Compute shows no extra DRAM
-  reads for it and the same clocks (1.95 GHz SM, 8 GHz DRAM), so the cause is still open.
+  Kernel fusion has nothing to remove. In timed runs the fused kernel is 4–13% slower here, but not because it does
+  more work. Inside Nsight Compute (app-range replay, `profile_stalls.sh`) it uses fewer SM-active cycles than the
+  2 kernels (2 kernels ÷ fused = 1.03–1.50× at 256–2048 tokens). Its warp stall mix is the same as at large sizes,
+  where it wins: long scoreboard 0.43–0.60, barrier 0.10–0.17, short scoreboard 0.12–0.17. Above L2, the cycle
+  ratio equals the timed speedup (1.22 vs 1.22–1.23). The cause of the timed loss is still open. The next test is
+  locked GPU clocks: range mode cannot report the clock inside the kernels.
 - **≥ 3072 tokens:** r no longer fits in L2. In total (reads + writes), the 2-kernel path moves 5.08× r and the fused
   kernel 4.03× r at 16384 tokens. That matches the 5N → 4N count in the table above, and the speedup approaches 1.25×.
 
-Reproduce: `fusion_vs_l2.py` (speedups), `profile_dram_trips.sh` (DRAM bytes), `plot_simple.py` (figure).
+Reproduce: `fusion_vs_l2.py` (speedups), `profile_dram_trips.sh` (DRAM bytes), `profile_stalls.sh` (stall reasons,
+SM cycles), `plot_simple.py` (figure).
 
 **Profiling note:** per-kernel ncu replay breaks the cross-kernel L2 reuse, even with `--cache-control none`. Kernel 2
 then gets 0.6–8% of r from L2. The DRAM numbers above therefore use `--replay-mode app-range`, with both kernels in one range.
