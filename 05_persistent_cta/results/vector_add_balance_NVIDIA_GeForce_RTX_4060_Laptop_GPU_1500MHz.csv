@@ -1,0 +1,4 @@
+mode,ctas,kernel_us,chunks_per_cta_min,chunks_per_cta_max,finish_spread_us,finish_p10_us,finish_p90_us
+per_chunk,65536,3507.2,1,1,3471.4,341.0,3128.3
+static,144,3478.3,455,456,395.3,83.3,377.9
+dynamic,144,3561.5,441,468,8.2,2.0,6.1

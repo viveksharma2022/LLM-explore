@@ -1,0 +1,4 @@
+big_add,small_alone_us,small_launch_to_finish_us,small_min_us,small_max_us,small_launched_at_us,big_add_us
+per_chunk,22.5,140.3,130.0,165.9,612.8,3589.6
+"static, all 24 SMs",22.5,2840.6,2781.2,3175.4,615.9,3543.4
+"static, 22 SMs (2 left free)",22.5,1310.7,1281.0,1494.0,608.3,3549.7
