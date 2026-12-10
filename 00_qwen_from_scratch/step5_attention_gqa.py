@@ -32,13 +32,14 @@ N_HEADS, N_KV, D = 14, 2, 64
 GROUP = N_HEADS // N_KV  # 7 query heads per key/value head
 
 
-def attention_gqa(h, wq, bq, wk, bk, wv, bv, wo, cos, sin):
-    """Layer attention, h: [T, 896] normalized stream. Returns (o_proj output [T, 896], weights [14, T, T])."""
+def attention_gqa(h, wq, bq, wk, bk, wv, bv, wo, cos, sin, rope=apply_rotary_pos_emb):
+    """Layer attention, h: [T, 896] normalized stream. Returns (o_proj output [T, 896], weights [14, T, T]).
+    rope(q, k, cos, sin) rotates q [1, 14, T, 64] and k [1, 2, T, 64]; HF's function by default, ours from step 6."""
     T = h.shape[0]
     q = F.linear(h, wq, bq).view(T, N_HEADS, D).transpose(0, 1)  # [14, T, 64]
     k = F.linear(h, wk, bk).view(T, N_KV, D).transpose(0, 1)  # [2, T, 64]
     v = F.linear(h, wv, bv).view(T, N_KV, D).transpose(0, 1)  # [2, T, 64]
-    q, k = apply_rotary_pos_emb(q[None], k[None], cos, sin)  # black box until step 6
+    q, k = rope(q[None], k[None], cos, sin)  # HF's function unless step 6 passes ours
     q, k = q[0], k[0]
     # GQA: give every query head its group's key/value head. 0,0,0,0,0,0,0,1,1,1,1,1,1,1
     k = k.repeat_interleave(GROUP, dim=0)  # [14, T, 64]  (a copy here; a real kernel just indexes head // 7)
