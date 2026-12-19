@@ -5,9 +5,10 @@ until the math for all the users takes longer than reading the weights:
 
     reading the weights               988 MB / 256 GB/s            = 3.86 ms     the same for any number of users
     reading the KV cache, per user    73 columns x 12,288 B        = 0.0035 ms   grows with the number of users
-    the math, per user                0.99 GFLOP / 18.4 TFLOP/s    = 0.054 ms    grows with the number of users
+    the math, per user                0.99 GFLOP / 36.9 TFLOP/s    = 0.027 ms    grows with the number of users
 
-    estimate for one step: reading or math, whichever is slower. They meet at about 77 users.
+    estimate for one step: reading or math, whichever is slower. They meet at about 165 users.
+    36.9 TFLOP/s = 24 SMs x 1,024 FLOP per clock x 1.5 GHz, the peak of the tensor cores in bf16.
     Left out: the new tokens themselves. One user's vector is 1,792 B, which is nothing next to 988 MB.
 
 This script measures the real step time for 1, 2, 4, ... users, in our engine (batching.py) and in vLLM.
@@ -207,7 +208,7 @@ def estimate_ms(B):
     weight_bytes = 988e6  # the same for any number of users
     cache_bytes = B * columns * 12_288  # every user has their own k and v
     read_ms = (weight_bytes + cache_bytes) / 256e9 * 1e3  # bytes / (bytes per second)
-    math_ms = B * 0.988e9 / 18.4e12 * 1e3  # FLOP / (FLOP per second)
+    math_ms = B * 0.988e9 / 36.9e12 * 1e3  # FLOP / (FLOP per second)
     return max(read_ms, math_ms)
 
 
