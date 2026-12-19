@@ -98,7 +98,7 @@ from step6_rope import apply_rope, rope_tables
 HEAD_DIM = 64  # numbers per head in q, k and v (fixed by the model: 896 = 14 heads x 64)
 BLOCK_SIZE = 4  # tokens per block (vLLM 0.34: 64 tokens)
 N_BLOCKS = 100  # blocks in the pool = all the KV memory. This run needs 36.
-#                 vLLM on this GPU: 4,608 blocks x 64 tokens = 294,912 tokens, as many as fit next to the weights.
+#                 vLLM makes as many as fit next to the weights: about 5,000 blocks of 64 tokens on this GPU.
 N_NEW = 30  # tokens to generate for every user
 
 
